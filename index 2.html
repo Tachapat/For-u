@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For U — Romantic Web App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-pink: #f8e5ea;
+      --card-white: #ffffff;
+      --burgundy: #6f1d32;
+      --burgundy-hover: #561425;
+      --ink: #4a2330;
+      --muted: #8b5d6c;
+      --border-soft: #f1d4dc;
+    }
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background: radial-gradient(circle at top, #fff5f8 0%, #f8e5ea 55%, #f3d6df 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-serif-romantic {
+      font-family: 'Cormorant Garamond', 'Noto Sans Thai', serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 22px 60px rgba(111, 29, 50, 0.12);
+    }
+    .btn-burgundy {
+      background: var(--burgundy);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .btn-burgundy:hover { background: var(--burgundy-hover); }
+    .btn-burgundy:active { transform: scale(0.98); }
+    .floating-sticker {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      opacity: 0.72;
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+    .modal-backdrop {
+      background: rgba(58, 18, 30, 0.45);
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="relative flex items-center justify-center p-4 sm:p-6">
+  <!-- Floating pastel stickers -->
+  <div class="floating-sticker text-2xl top-6 left-6" style="animation-delay:0s">💗</div>
+  <div class="floating-sticker text-2xl top-12 right-10" style="animation-delay:1.2s">💌</div>
+  <div class="floating-sticker text-xl top-1/3 left-4" style="animation-delay:2.1s">💌</div>
+  <div class="floating-sticker text-xl top-1/4 right-6" style="animation-delay:0.8s">✨</div>
+  <div class="floating-sticker text-2xl bottom-1/3 left-8" style="animation-delay:1.7s">🐷</div>
+  <div class="floating-sticker text-xl bottom-1/4 right-8" style="animation-delay:2.6s">🩷</div>
+  <div class="floating-sticker text-xl top-2/3 right-4" style="animation-delay:1.1s">🐷</div>
+  <div class="floating-sticker text-lg bottom-12 left-14" style="animation-delay:0.4s">🔑</div>
+  <div class="floating-sticker text-lg top-20 left-1/3" style="animation-delay:2.9s">✨</div>
+  <div class="floating-sticker text-xl bottom-8 right-1/4" style="animation-delay:1.5s">💌</div>
+  <div class="floating-sticker text-xl bottom-20 left-1/4" style="animation-delay:2.2s">🌸</div>
+  <div class="floating-sticker text-lg top-1/2 right-1/3" style="animation-delay:0.7s">🩷</div>
+
+  <!-- 1. MASTER LOCK VIEW -->
+  <main id="lockView" class="relative z-10 w-full max-w-md glass-card rounded-[28px] border border-[#f1d4dc] p-7 sm:p-9 text-center">
+    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#fde8ef] border border-[#f5cedb] flex items-center justify-center text-3xl shadow-sm">
+      💌
+    </div>
+    <h1 class="font-serif-romantic text-4xl font-bold text-[#3b1522] tracking-tight">
+      For U <span class="text-2xl align-middle">🐽</span> <span class="text-2xl align-middle">💗</span>
+    </h1>
+    <p class="text-sm text-[#8b5d6c] mt-1 mb-6">รหัสผ่าน (ชื่อของเขา)</p>
+
+    <form id="masterUnlockForm" class="space-y-3.5 text-left">
+      <input
+        id="masterPasswordInput"
+        type="text"
+        autocomplete="off"
+        placeholder="Type..."
+        class="w-full px-4 py-3.5 rounded-2xl border border-[#e7cbd3] bg-white text-[#4a2330] placeholder-[#b48f9b] focus:outline-none focus:border-[#6f1d32] focus:ring-2 focus:ring-[#6f1d32]/15"
+      />
+      <button
+        type="submit"
+        class="w-full py-3.5 rounded-2xl btn-burgundy text-white font-semibold text-base shadow-md cursor-pointer"
+      >
+        Unlock 🔑
+      </button>
+    </form>
+
+    <div class="mt-4 space-y-2.5">
+      <button
+        type="button"
+        id="btnShowMasterHint"
+        class="w-full py-2.5 rounded-2xl border border-[#edd2da] bg-white hover:bg-[#fff6f9] text-[#5d3341] text-sm font-medium cursor-pointer"
+      >
+        ดูคำใบ้
+      </button>
+      <button
+        type="button"
+        id="btnOpenSettingsFromLock"
+        class="w-full py-2.5 rounded-2xl border border-[#f3dbe2] bg-[#fff8fa] hover:bg-[#fdeef3] text-[#7a4b5a] text-sm font-medium cursor-pointer"
+      >
+        ⚙️ ตั้งค่ารหัส / แก้ไขข้อความก่อนส่ง
+      </button>
+    </div>
+
+    <div id="masterHintBox" class="hidden mt-4 p-3.5 rounded-2xl bg-[#fff4f7] border border-[#f3ced9] text-sm text-[#6f1d32]"></div>
+    <div id="masterErrorBox" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700"></div>
+  </main>
+
+  <!-- 2. INSIDE VIEW (WINDOWS GRID) -->
+  <section id="insideView" class="hidden relative z-10 w-full max-w-4xl">
+    <header class="glass-card rounded-[24px] p-5 sm:p-6 border border-[#f5dce4] mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fae8ee] text-[#6f1d32] text-xs font-medium mb-2">
+          <span>💗</span>
+          <span id="syncStatusBadge">โหมดเครื่อง (localStorage)</span>
+        </div>
+        <h2 class="font-serif-romantic text-2xl sm:text-3xl font-bold text-[#6b1429]">
+          For U <span class="text-xl">🐽</span>
+        </h2>
+        <p id="insideSubtitle" class="text-sm text-[#7c5662] mt-0.5">อยากรู้ก็กดดู👀</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="btnOpenSettingsFromInside"
+          class="px-4 py-2.5 rounded-xl border border-[#e9cbd4] bg-white hover:bg-[#fff5f8] text-[#5d3341] text-sm font-medium cursor-pointer"
+        >
+          ⚙️ ตั้งค่า
+        </button>
+        <button
+          type="button"
+          id="btnLockApp"
+          class="px-4 py-2.5 rounded-xl bg-[#fae8ee] hover:bg-[#f4d4df] text-[#6b1429] text-sm font-medium cursor-pointer"
+        >
+          🔒 ล็อกหน้าจอ
+        </button>
+      </div>
+    </header>
+
+    <div id="windowsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- 3. WINDOW PASSCODE MODAL -->
+  <div id="windowPassModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-[26px] p-6 border border-[#f3d5de] text-center">
+      <div class="w-12 h-12 mx-auto rounded-full bg-[#fae8ee] flex items-center justify-center text-2xl mb-3">🔐</div>
+      <h3 id="passModalTitle" class="text-lg font-bold text-[#6b1429]">ใส่รหัสเปิดหน้าต่าง</h3>
+      <p id="passModalSubtitle" class="text-xs text-[#7c5662] mt-1 mb-4">กรอกรหัสผ่านของหน้าต่างนี้</p>
+
+      <form id="windowPassForm" class="space-y-3 text-left">
+        <input
+          id="windowPassInput"
+          type="text"
+          autocomplete="off"
+          placeholder="พิมพ์รหัส..."
+          class="w-full px-4 py-3 rounded-xl border border-[#e6c8d1] bg-white text-sm focus:outline-none focus:border-[#6f1d32]"
+        />
+        <div id="windowPassError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></div>
+        <div id="windowPassHintBox" class="hidden text-xs text-[#6f1d32] bg-[#fff4f7] border border-[#f3ced9] rounded-lg p-2.5"></div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="btnWindowHint" class="px-3.5 py-2.5 rounded-xl border border-[#e9cbd4] bg-white text-xs font-medium text-[#5d3341] cursor-pointer">
+            คำใบ้
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl btn-burgundy text-white text-sm font-semibold cursor-pointer">
+            เปิดอ่าน 🔓
+          </button>
+          <button type="button" id="btnCancelWindowPass" class="px-3.5 py-2.5 rounded-xl bg-[#f7ebf0] text-xs font-medium text-[#6b1429] cursor-pointer">
+            ยกเลิก
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. WINDOW READER MODAL -->
+  <div id="windowReaderModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-2xl glass-card rounded-[28px] border border-[#f3d5de] p-5 sm:p-7 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-[#f5e1e7]">
+        <div class="flex items-center gap-3">
+          <div id="readerEmoji" class="w-12 h-12 rounded-2xl bg-[#fde8ef] flex items-center justify-center text-2xl">💌</div>
+          <div>
+            <h3 id="readerTitle" class="text-xl font-bold text-[#4a2330]"></h3>
+            <p id="readerMeta" class="text-xs text-[#8b5d6c]"></p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseReader" class="w-9 h-9 rounded-full bg-[#fae8ee] hover:bg-[#f2d0dc] text-[#6f1d32] font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="readerMusicSection" class="mt-5 p-4 rounded-2xl bg-[#fff7f9] border border-[#f4dbe2]">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="text-sm font-semibold text-[#6f1d32]">🎵 เพลงประจำหน้าต่างนี้</span>
+          <span id="musicModeBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white border border-[#edd2da] text-[#7c5662]"></span>
+        </div>
+        <div id="readerMusicPlayer"></div>
+      </div>
+
+      <div class="mt-5">
+        <h4 class="text-sm font-semibold text-[#6f1d32] mb-3">✨ ข้อความถึงเธอ</h4>
+        <div id="readerSubMessages" class="space-y-3"></div>
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-[#f5e1e7]">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-sm font-semibold text-[#6f1d32]">💬 คอมเมนต์จากเธอ</h4>
+          <span id="commentCountBadge" class="text-xs text-[#8b5d6c]">0 ข้อความ</span>
+        </div>
+        <div id="commentsList" class="space-y-2.5 mb-4"></div>
+
+        <form id="commentForm" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input
+              id="commentAuthorInput"
+              type="text"
+              placeholder="ชื่อเล่นของเธอ..."
+              class="px-3.5 py-2.5 rounded-xl border border-[#e7cbd3] bg-white text-sm focus:outline-none focus:border-[#6f1d32]"
+            />
+            <input
+              id="commentMessageInput"
+              type="text"
+              required
+              placeholder="พิมพ์ความรู้สึกหรือตอบกลับ..."
+              class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#e7cbd3] bg-white text-sm focus:outline-none focus:border-[#6f1d32]"
+            />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl btn-burgundy text-white text-sm font-semibold cursor-pointer">
+              ส่งคอมเมนต์ 💗
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-3xl glass-card rounded-[28px] border border-[#f3d5de] p-5 sm:p-7 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-[#f5e1e7]">
+        <div>
+          <h3 class="text-xl font-bold text-[#4a2330]">⚙️ ตั้งค่ารหัส / แก้ไขข้อความก่อนส่ง</h3>
+          <p class="text-xs text-[#8b5d6c] mt-0.5">ปรับรหัสหลัก หน้าต่าง กล่องข้อความย่อย เพลง และการเชื่อมต่อฐานข้อมูล</p>
+        </div>
+        <button type="button" id="btnCloseSettingsModal" class="w-9 h-9 rounded-full bg-[#fae8ee] text-[#6f1d32] font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button type="button" data-settings-tab="master" class="settings-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#6f1d32] text-white cursor-pointer">รหัสหลัก & คำใบ้</button>
+        <button type="button" data-settings-tab="windows" class="settings-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#fae8ee] text-[#6f1d32] cursor-pointer">หน้าต่าง & กล่องข้อความย่อย</button>
+        <button type="button" data-settings-tab="cloud" class="settings-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#fae8ee] text-[#6f1d32] cursor-pointer">Firebase / Supabase</button>
+        <button type="button" data-settings-tab="io" class="settings-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#fae8ee] text-[#6f1d32] cursor-pointer">Export / Import JSON</button>
+      </div>
+
+      <!-- Tab: Master -->
+      <div id="tabMaster" class="settings-panel mt-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-[#5d3341] mb-1">รหัสผ่านหน้าแรก (ชื่อของเขา)</label>
+          <input id="cfgMasterPassword" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#e7cbd3] bg-white text-sm" />
+          <p class="text-[11px] text-[#8b5d6c] mt-1">ระบบจะเทียบแบบไม่สนใจตัวพิมพ์ใหญ่-เล็ก และตัดช่องว่างหัวท้ายให้อัตโนมัติ</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#5d3341] mb-1">คำใบ้หน้าแรก (ปุ่ม "ดูคำใบ้")</label>
+          <input id="cfgMasterHint" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#e7cbd3] bg-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#5d3341] mb-1">ข้อความต้อนรับด้านใน</label>
+          <input id="cfgSubtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#e7cbd3] bg-white text-sm" />
+        </div>
+      </div>
+
+      <!-- Tab: Windows -->
+      <div id="tabWindows" class="settings-panel hidden mt-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-[#7c5662]">จัดการหน้าต่างข้อความ และเพิ่ม/ลดกล่องข้อความย่อยในแต่ละหน้าต่าง</p>
+          <button type="button" id="btnAddWindow" class="px-3.5 py-2 rounded-xl btn-burgundy text-white text-xs font-semibold cursor-pointer">+ เพิ่มหน้าต่าง</button>
+        </div>
+        <div id="windowsEditorList" class="space-y-4"></div>
+      </div>
+
+      <!-- Tab: Cloud -->
+      <div id="tabCloud" class="settings-panel hidden mt-5 space-y-4">
+        <p class="text-xs text-[#7c5662] bg-[#fff7f9] border border-[#f4dbe2] rounded-xl p-3">
+          หากยังไม่กรอกค่า ระบบจะเก็บคอมเมนต์ไว้ใน localStorage ของเบราว์เซอร์อัตโนมัติ เมื่อพร้อมใช้งานจริงสามารถเลือกเชื่อมต่อ Supabase หรือ Firebase Firestore เพื่อเก็บคอมเมนต์ข้ามเครื่องได้
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-[#5d3341] mb-1">ผู้ให้บริการฐานข้อมูล</label>
+          <select id="cfgCloudProvider" class="w-full px-3.5 py-2.5 rounded-xl border border-[#e7cbd3] bg-white text-sm">
+            <option value="local">Local Storage เท่านั้น (ค่าเริ่มต้น)</option>
+            <option value="supabase">Supabase</option>
+            <option value="firebase">Firebase Firestore</option>
+          </select>
+        </div>
+        <div class="p-4 rounded-2xl border border-[#f0d6de] bg-white space-y-3">
+          <h5 class="text-sm font-bold text-[#6f1d32]">ตั้งค่า Supabase</h5>
+          <p class="text-[11px] text-[#8b5d6c]">คอลัมน์ที่แนะนำในตาราง: id, window_id (text), author (text), message (text), created_at (timestamptz)</p>
+          <input id="cfgSupabaseUrl" type="text" placeholder="Supabase URL" class="w-full px-3.5 py-2 rounded-xl border border-[#e7cbd3] text-sm" />
+          <input id="cfgSupabaseKey" type="text" placeholder="Supabase anon/publishable key" class="w-full px-3.5 py-2 rounded-xl border border-[#e7cbd3] text-sm" />
+          <input id="cfgSupabaseTable" type="text" placeholder="window_comments" class="w-full px-3.5 py-2 rounded-xl border border-[#e7cbd3] text-sm" />
+        </div>
+        <div class="p-4 rounded-2xl border border-[#f0d6de] bg-white space-y-3">
+          <h5 class="text-sm font-bold text-[#6f1d32]">ตั้งค่า Firebase Firestore</h5>
+          <textarea id="cfgFirebaseJson" rows="3" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full px-3.5 py-2 rounded-xl border border-[#e7cbd3] text-xs font-mono"></textarea>
+          <input id="cfgFirebaseCollection" type="text" placeholder="for_u_comments" class="w-full px-3.5 py-2 rounded-xl border border-[#e7cbd3] text-sm" />
+        </div>
+      </div>
+
+      <!-- Tab: IO -->
+      <div id="tabIo" class="settings-panel hidden mt-5 space-y-4">
+        <p class="text-xs text-[#7c5662]">สำรองข้อมูลการตั้งค่าทั้งหมดเป็นไฟล์ JSON หรือนำเข้าจากไฟล์เดิม</p>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="btnExportJson" class="px-4 py-2.5 rounded-xl border border-[#e7cbd3] bg-white hover:bg-[#fff5f8] text-sm font-medium text-[#5d3341] cursor-pointer">⬇️ Export JSON</button>
+          <label class="px-4 py-2.5 rounded-xl border border-[#e7cbd3] bg-white hover:bg-[#fff5f8] text-sm font-medium text-[#5d3341] cursor-pointer">
+            ⬆️ Import JSON
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 mt-6 pt-4 border-t border-[#f5e1e7]">
+        <button type="button" id="btnCancelSettings" class="px-4 py-2.5 rounded-xl bg-[#f7ebf0] text-sm font-medium text-[#6b1429] cursor-pointer">ยกเลิก</button>
+        <button type="button" id="btnSaveSettings" class="px-5 py-2.5 rounded-xl btn-burgundy text-white text-sm font-semibold cursor-pointer">บันทึกการตั้งค่า 💾</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-full bg-[#3b1522] text-white text-xs font-medium shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY_CONFIG = 'for_u_config_v1';
+    const STORAGE_KEY_COMMENTS = 'for_u_comments_v1';
+
+    const DEFAULT_CONFIG = {
+  "masterPassword": "วิว",
+  "masterHint": "ชื่อล่นของคนสวยที่เราอยากคุยด้วยทุกวัน (ไม่มีคำนำหน้า/ภาษาไทย)",
+  "subtitle": "อยากรู้ก็กดดู👀",
+  "cloud": {
+    "provider": "firebase",
+    "supabaseUrl": "",
+    "supabaseKey": "",
+    "supabaseTable": "window_comments",
+    "firebaseConfigJson": "{\"apiKey\":\"AIzaSyCgCoCA7wWj6yJvjpztNkUfY0NsVMHIcVs\",\"authDomain\":\"vv01-33bfd.firebaseapp.com\",\"projectId\":\"vv01-33bfd\",\"storageBucket\":\"vv01-33bfd.firebasestorage.app\",\"messagingSenderId\":\"101684327198\",\"appId\":\"1:101684327198:web:37860d92e324831fefcf0f\"}",
+    "firebaseCollection": "for_u_comments"
+  },
+  "windows": [
+    {
+      "id": "win-1",
+      "emoji": "🎊",
+      "title": "New Year's wishes",
+      "password": "2027",
+      "hint": "ปีนี้ปีอะไร? (ค.ศ.)",
+      "musicUrl": "https://youtu.be/7nOo4jWDz2w?si=QsqjgeNkfPcd0cXx",
+      "subMessages": [
+        "Happy new year พี่วิวอีกรอบนะคะ ขอให้ปีนี้เป็นปีที่ดีมีความสุขมากๆ ขอให้ทุกคำขอพรสมหวังตามปรารถนา ได้ใช้ชีวิตแบบที่อยากใช้ ได้ทำในสิ่งที่อยากทำ ติดหมาลัยที่หวังได้เรียนในคณะที่ชอบ มีความสุขกับทุกสิ่งที่ทำ ประสบความสำเร็จตามที่หวัง ขอให้ทุกความพยายามมีความหมาย ไม่มีเรื่องทุกข์ใจ มีสังคมที่น่ารัก เจอผู้คนที่น่ารัก ขอให้ระหว่างที่มีคนใจดีคอยช่วยอยู่เสมอ กินข้าวอร่อยทุกมื้อ และก้หวังว่าปีต่อๆไปเราจะได้อวยพรพี่แบบนี้อีกนะ ขอบคุณที่ทำให้ปลายปีของเรามันมีความหมายและน่าจดจำ ถึงแม้มันจะเป็นเวลาสั้นๆแต่มันก้ทำให้เรายิ้มได้มากเลยนะ เราอยากให้มันเป้นแบบนี้ไปนานๆเลย ถ้ามีอะไรที่เราทำผิดพลาดไปก้ต้องขอโทดด้วย วันไหนที่มีเรื่องทุกข์ใจหันมาทางนี้นะไม่ว่าจะอยู่ในสถานะไหนเราจะคอยให้กำลังใจอยู่ตรงนี้เสมอ หวังว่าปีนี้จะเป็นปีที่ดีนะ"
+      ]
+    },
+    {
+      "id": "win-2",
+      "emoji": "🐶",
+      "title": "อยากฟังเราบ่นมั้ย",
+      "password": "14.14",
+      "hint": "ทักครั้งแรก (Ex. 11.11)",
+      "musicUrl": "https://youtu.be/XdzuNMlTC2U?si=Z-4GHlUPnnOpjoL4",
+      "subMessages": [
+        "มา มา มา อันที่จริงอันนี้ยังไม่ค่อยอยากให้เปิดสักเท่าไหร่ คิดว่าที่พิมไปยังดีไม่พอและก็มันอาจจะยังเร็วไป แต่ก็อยากให้รู้ เราไม่ได้อยากจะกดดันในความสัมพันธ์และก็ไม่ได้อยากจะเร่งรีบอะไร แค่อยากให้มันมีความชัดเจนกันเฉยๆ ข้อความนี้มันก็อาจจะทำให้รู้จักเรามากขึ้นนิดนึง แล้วก็บางอย่างที่ไม่ชอบก็อยากให้บอกกันตรงๆ ภาษารักเรามันไม่ได้สวยหรูอะไรหรอก น่าเบื่อด้วยซ้ำ ทำอะไรเดิมๆวนอยู่แบบนั้น ชวนคุยก็ไม่เก่ง  นิสัยเสียด้วยชอบปิดแจ้งเตือน เราไม่รู้หรอกว่าตอนนี้พี่คิดยังไงบ้าง เพราะทุกอย่างมันพึ่งจะเริ่ม ไม่รู้ว่าการที่เราทำเว็บขึ้นมาพี่จะคิดว่ามันเป็น love bomb มั้ย แต่ก็ไม่อยากให้คิดแบบนั้นนะที่ทำให้คือแค่อยากทำให้จริงๆ ถ้าเราอยากทำเราก็จะทำ ที่ผ่านมาเราเจอความรักที่มันไม่ค่อยจะดีสักเท่าไหร่หรอก พี่เป็นคนนึงที่เรารู้สึกว่ามี basic love คนนึงเลยแหละไม่รู้ว่าเพราะเจอแต่อะไรแย่ๆมาด้วยมั้ง เราเลยรู้สึกว่าสิ่งที่พี่ทำมันรู้สึกดี ก็อยากให้มันเป็นแบบนี้ไปนานๆนะ เราก็เป็นเด็กขี้กลัวคนนึงแหละ บางอย่างก็ไม่กล้าทำกลัวจะไปล้ำเส้น แล้วก็เป็นคนขี้น้อยใจน่ะ ชอบคิดมาก คิดไปเอง ออกฟีลขี้งอแงเลยแหละ คือถ้าเป็นคนที่ไม่สนิทก็จะไม่ค่อยเห็นมุมนี้สักเท่าไหร่ แล้วก็ๆเป็นคนมีไฟเป็นช่วงๆน่ะ คือมีไอเดียมีไฟแต่ชอบไม่มีวินัย มันก็ม.ปลายแล้วก็ต้องเริ่มจริงจังกับอนาคต ช่วงนี้เลยติดการพัฒนาตัวเองนิดหน่อย บางทีชอบหายไปนานๆ แบบว่าคิดโปรเจคบ้าง ฝึกโจทย์บ้าง เขียนโค้ดบ้าง ไม่ก็ไปออกกำลังกาย เราชอบวิ่งน่ะ เพราะเวลาวิ่งมันสมองแล่น เอาจริงก็ไม่เคยทำแบบนี้ให้ใครนะ แบบพิมเยอะๆบอกความรู้สึก ไม่รู้สิ เคยจะทำแล้วมีคนบอกว่าไร้สาระน่ะ ใครจะมานั่งอ่าน ฮ่า ฮ่า เราเป็นอินโทรเวิร์ดนะ ก็รู้สึกว่าพูดเก่งแหละแต่มันก็แค่กับเพื่อนกับคนที่ไม่สนิทก็จะไม่พูดเลยหรือแบบพูดน้อยมากจะพิมเก่งกว่า กับเพื่อนคือจะพูดเยอะกว่า แต่ก็เป็นคนติดโทรนะขี้เกียจพิมน่ะ งืมม ถ้าอ่านมาถึงตรงนี้ก็ขอบคุณมาก มาก มากกก เราชอบฟังเพลงเศร้ามากแต่ช่วงนี้เหมือนจะติดเพลงรักน่ะสิ เราชวนคุยไม่เก่ง ปัญญาอ่อนน่ะ แล้วก็ตาไม่ดีแบบว่าถึงแม้จะเดินอยู่ข้างหลังแต่ถ้าไม่มีคนบอกบางทีก็ไม่เห็น เราติดบ้านนน อ่อ เรื่องเวลานอนอ่ะ ก่อนหน้านี้นอนเร็วนะ คือถ้าไม่มีคุยกับใครก็นอนเร็วเลย แต่ถ้ามีบางทีมันเลยเวลานอนแล้วก็จะนอนดึกเลย ชอบไม่อ่านแชทน่ะเราปิดแจ้งเตือนหมดเลยแต่ก็พยายามเข้ามาอ่านตลอดถ้าไม่ทำอย่างอื่นอยู่ ละก็เป็นคนติดโทรศัพท์เป็นเวลา แบบว่าถ้าจับก็จับยาวแต่ถ้าไม่ก็คือไม่เลย แล้วมีไรอีกมั้ยคิดม่ะออก อ่อ คือถ้าวันนึงไม่อยากคุยต่อแล้วหรือมีอะไรที่ไม่ชอบก็บอกกันตรงๆนะ เหมือนจะหมดแล้วม้างงง เราชอบทำตัวปัญญาอ่อนน่ะอันนี้บอกไปยังลืม งืม อยากเล่นเว้บอีกม่ะ อยากทำให้อีกนะช่วงนี้มีไฟ ละก็อืมอธิบายไงดีเราเป้นคนเต็มที่กับคสพน่ะอธิบายไม่ถูก เป้นคนพูดไม่รู้เรื่องเนอะ เพื่อนชอบบอกว่าเป้นหมา งื้มม ไปละะะ บะบายยยย👋🏻",
+        "อ่านตรงนี้ก่อน! มันไปเรื่อยน่ะ บางอันก็อ่านข้ามก็ได้นะ หวังว่าจะชอบน้าาา ละก้อ่านน่ะอย่าไปเครียดเพราะคนทำเว็บเขียนก่อนแล้วววว",
+        "อ่านจบม้ายยยย พิมไรเยอะแยะก้ม่ะรู้ววว งื้มมม ว่าแต่พี่โต้งคือใครอ่ะ🤨"
+      ]
+    },
+    {
+      "id": "win-3",
+      "emoji": "💙",
+      "title": "Kaew",
+      "password": "ธชาภัช",
+      "hint": "ชื่อจริง",
+      "musicUrl": "https://youtu.be/QP6JyjYx_W0?si=H2PTD4-X4WEZvJXP",
+      "subMessages": [
+        "โอ้ะ หวัดดีคับ เอาจริงเราติดพูดคะ ค่ะ นะแต่ว่าอยู่กับทอมแล้วมันบอกขนลุกเลยไม่ค่อยพูด มา มา จริงจังละ อันนี้เป็นเหมือนประวัติส่วนตัวล้วนๆเลย อะแฮ่ม เราเกิดวันศุกร์ที่ 14 มกราคม 2554 อันที่จริงต้องเกิด 13 แต่ค่อยเล่าละกันเดี๋ยวยาว เรามีพี่น้อง 3 คน มีพี่สาวกับพี่ชาย เราเป็นลูกคนเล็ก พี่ๆกับเราคนละพ่อหมดเลยแต่แม่เดียวกัน เราเป็นคนชอบทำอะไรซ้ำๆเดิมๆ แบบว่าถ้าติดกินอะไรก็จะกินแต่แบบนั้นไปเลยช่วงนึง และก็ชอบอะไรยากน่ะถ้าติดอะไรแล้วก็จะเปลี่ยนยากมาก งืม เราดูเป็นเด็กฉลาดนะในห้องน่ะ แต่ก็ไม่ได้รู้สึกว่าฉลาดอะไรขนาดนั้น แต่ว่าการใช้ชีวิตคือค่อนข้างติดลบ ซุ่มซ่าม แล้วก้เด๋อ เรียกถูกมั้ยไม่แน่ใจ ชอบโดนเพื่อนด่าเวลามีความรักน่ะ ไม่เข้าใจเหมือนกัน เวลามีความรักแล้วเหมือนคนโง่ หลับหูหลับตาได้ทุกเรื่อง อันนี้ว่าเริ่มออกนอกเรื่อง เอาใหม่ ลืมบอกชื่อเลยยย ชื่อจริงเต็มๆคือ ธชาภัช นรัตน์วรเดช ฮ่า ฮ่า แต่ก้น่าจะรู้ตั้งแต่เข้ารหัสมาได้ละ เริ่มคิดไม่ออกต้องบอกไรบ้างนะ อยากรู้ราศีม่ะ น่าจะ มังกรกับธนู ถ้าจำไม่ผิด ละก้ไม่รู้ว่าเพราะโสดนานหรือเป้นที่ตัวเอง ภาษารักกากมากกก ติดลบเลยน่ะ แล้วววไม่รู้ว่าเกี่ยวกันมั้ยนะเกิดวันศุกร์ จะบอกไงดี คือปกติถ้าไม่ออกไปเที่ยวไหนก็จะแต่งตัวแบบall black ฟีลนี้ หยิบอะไรได้ก็ใส่แล้วในตู้ก็มีแต่ชุดสีดำ แต่เวลาไปเที่ยวแต่ละทีคือเลือกชุดนานมาก มาก คือแม่ชอบไปวัดแล้วน้องมีแต่ชุดดำ ละก็ชอบใส่ขาสั้นมันก็เลยเป็นปัญหาไง ก็ไม่เก็ทเหมือนกัน ชอบแต่งตัวนะแต่แล้วแต่ฟีล แล้วก้เป็นอินโทเวิร์ดที่ออกจากบ้านละเงียบ ซึมน่ะ ไม่ก็บางทีสดใสมากกก แต่กลับมาบ้านทุกรอบคือสลบแล้วก็งอแงมากก มากกก ชอบใส่กำไลกับสร้อยแต่ขี้รำคาญ เก็ทมั้ย งืมม แต่เราชอบคนสวยน้าาา ชื่อวิวไรงี้ ฮ่า ฮ่า ฮ่า อ่อ เป็นคนไปเรื่อยไหนๆก็นอกเรื่องละ หรือจะกลับเข้าเรื่อง เริ่มงง เราชอบสีดำ แดง ฟ้า เนวี่ และก้เบอกันดี้ งืม ช่วงนี้เราออกสาว ฮ่า ฮ่า คือปกติก็ไม่ค่อยมีคนดูออกหรอกว่าชอบผญน่ะ เล่าไรอีกดี เราชอบโทร ชอบว้อย ชอบเล่นRobloxกับคอลออฟ แต่ก็ติดเกมเป็นช่วงๆเพราะว่าก่อนหน้านี้ติดเกมมากกก จนทะเลาะกับที่บ้าน นิสัยเสียเนอะ เลยเลิกเล่นไปหลายปีเลย โอ่ะ อันนี้ secret เราปิดแจ้งเตือนแต่เรารอข้อความตลอดนะ แบบว่าถ้าเห็นเร็วก็ตอบเร็ว แต่ไอจีเป็นไรไม่ชอบเด้ง เหนื่อยนะ ไหนลองโทรมาสิ ฮ่า ฮ่า ฮ่า ทำไมต้องเสี่ยว งืมม ไปละะะ บะบายยย",
+        "อ่านตรงนี้ก่อน! มันไปเรื่อยน่ะ บางอันก็อ่านข้ามก็ได้นะ หวังว่าจะชอบน้าาา ละก้อ่านน่ะอย่าไปเครียดเพราะคนทำเว็บเขียนก่อนแล้วววว",
+        "มันออกอ่าวออกทะเลเนอะ ไปเรื่อยด้วยย งื้มม งั้นอันนี้ก้ วิ่ววิ้ว คืออะไร👀"
+      ]
+    },
+    {
+      "id": "win-1798814936789",
+      "emoji": "👶🏼",
+      "title": "Baby baby",
+      "password": "ssaaqq",
+      "hint": "NoNoNo❌❌❌",
+      "musicUrl": "",
+      "subMessages": [
+        "อะแฮ่ม! หวัดดีคนสวย มีเรื่องจะมาเล่าให้ฟัง ย้อนไปเมื่อประมาณ 15 ปีก่อน ที่โรงพยาบาลตากสิน แม่เราได้ให้กำเนิดเด็กขึ้นมาคนนึง ณ วันศุกร์ที่ 14 มกราคม 2554 เขาเป็นลูกคนเล็กของบ้านที่มีพี่สาวที่อายุห่างกัน 10 ปี และพี่ชายที่อายุห่างกัน 5 ปี เป็นเด็กเล็กที่ทั้งบ้านเลี้ยงดูมาอย่างระมัดระวังเพราะมีพ่อที่พึ่งมีลูกคนแรกและเป็นลูกสาวเลยเป็นห่วงอย่างมาก จึงไม่ค่อยให้ลูกได้สัมผัสโลกภายนอกเท่าไหร่นัก เป็นเด็กที่ค่อนข้างถูกตามใจ ทุกคนมักจะถามเขาเสมอว่าจะเอาอะไร จะกินอะไร อยากไปไหน และคำตอบที่เขามักตอบก็คือ แล้วแต่แม่เลย เพราะรู้ว่าที่ผ่านมาแม่เหนื่อยมามากและบ้างครั้ง บางอย่างที่เขาอยากได้ก็มักจะถูกปัดตก เนื่องจากยังเป็นเด็ก"
+      ]
+    },
+    {
+      "id": "win-1798815013046",
+      "emoji": "🩷",
+      "title": "Vv",
+      "password": "ssxxaaww",
+      "hint": "NoNoNo❌❌❌",
+      "musicUrl": "",
+      "subMessages": [
+        "โอ่ะ คนสวย"
+      ]
+    }
+  ]
+};
+
+    let appConfig = loadConfig();
+    let masterUnlocked = false;
+    let pendingWindowId = null;
+    let activeWindowId = null;
+    let draftWindows = [];
+    let ytUseStandardDomain = false;
+    let firebaseDb = null;
+    let firebaseReady = false;
+
+    const $ = (id) => document.getElementById(id);
+    const norm = (s) => String(s || '').trim().toLowerCase();
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CONFIG);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_CONFIG),
+          ...parsed,
+          cloud: { ...DEFAULT_CONFIG.cloud, ...(parsed.cloud || {}) },
+          windows: Array.isArray(parsed.windows) && parsed.windows.length ? parsed.windows : structuredClone(DEFAULT_CONFIG.windows)
+        };
+      } catch {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(appConfig));
+    }
+
+    function loadLocalComments() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_COMMENTS) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalComments(map) {
+      localStorage.setItem(STORAGE_KEY_COMMENTS, JSON.stringify(map));
+    }
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function initCloudClients() {
+      firebaseDb = null;
+      firebaseReady = false;
+      const cloud = appConfig.cloud || {};
+      if (cloud.provider === 'firebase' && cloud.firebaseConfigJson) {
+        try {
+          const cfg = JSON.parse(cloud.firebaseConfigJson);
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+          const appName = 'for_u_app';
+          const existing = window.firebase.apps.find((a) => a.name === appName);
+          const app = existing || window.firebase.initializeApp(cfg, appName);
+          firebaseDb = app.firestore();
+          firebaseReady = true;
+        } catch (e) {
+          console.warn('Firebase init error:', e);
+        }
+      }
+    }
+
+    function updateSyncBadge() {
+      const badge = $('syncStatusBadge');
+      const provider = (appConfig.cloud && appConfig.cloud.provider) || 'local';
+      if (provider === 'firebase') {
+        badge.textContent = firebaseReady ? 'เชื่อมต่อ Firebase Firestore แล้ว' : 'Firebase (กำลังรอ/fallback local)';
+      } else if (provider === 'supabase') {
+        badge.textContent = 'เชื่อมต่อ Supabase แล้ว';
+      } else {
+        badge.textContent = 'โหมดเครื่อง (localStorage)';
+      }
+    }
+
+    async function fetchComments(windowId) {
+      const cloud = appConfig.cloud || {};
+      if (cloud.provider === 'firebase' && firebaseReady && firebaseDb) {
+        try {
+          const col = cloud.firebaseCollection || 'for_u_comments';
+          const snap = await firebaseDb.collection(col).where('window_id', '==', windowId).get();
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          items.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+          return items;
+        } catch (e) {
+          console.warn('Firestore read fallback:', e);
+        }
+      }
+      if (cloud.provider === 'supabase' && cloud.supabaseUrl && cloud.supabaseKey) {
+        try {
+          const table = encodeURIComponent(cloud.supabaseTable || 'window_comments');
+          const url = `${cloud.supabaseUrl.replace(/\/$/, '')}/rest/v1/${table}?window_id=eq.${encodeURIComponent(windowId)}&order=created_at.asc`;
+          const res = await fetch(url, {
+            headers: {
+              apikey: cloud.supabaseKey,
+              Authorization: `Bearer ${cloud.supabaseKey}`
+            }
+          });
+          if (res.ok) return await res.json();
+        } catch (e) {
+          console.warn('Supabase read fallback:', e);
+        }
+      }
+      const localMap = loadLocalComments();
+      return localMap[windowId] || [];
+    }
+
+    async function addComment(windowId, author, message) {
+      const item = {
+        id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        window_id: windowId,
+        author: author || 'เขา',
+        message,
+        created_at: new Date().toISOString()
+      };
+      const cloud = appConfig.cloud || {};
+      if (cloud.provider === 'firebase' && firebaseReady && firebaseDb) {
+        try {
+          const col = cloud.firebaseCollection || 'for_u_comments';
+          await firebaseDb.collection(col).add(item);
+          return;
+        } catch (e) {
+          console.warn('Firestore write fallback:', e);
+        }
+      }
+      if (cloud.provider === 'supabase' && cloud.supabaseUrl && cloud.supabaseKey) {
+        try {
+          const table = encodeURIComponent(cloud.supabaseTable || 'window_comments');
+          const url = `${cloud.supabaseUrl.replace(/\/$/, '')}/rest/v1/${table}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: cloud.supabaseKey,
+              Authorization: `Bearer ${cloud.supabaseKey}`,
+              Prefer: 'return=minimal'
+            },
+            body: JSON.stringify(item)
+          });
+          if (res.ok) return;
+        } catch (e) {
+          console.warn('Supabase write fallback:', e);
+        }
+      }
+      const localMap = loadLocalComments();
+      localMap[windowId] = [...(localMap[windowId] || []), item];
+      saveLocalComments(localMap);
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const firstUrl = String(url).trim().split(/\s+/)[0];
+      const match = firstUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : '';
+    }
+
+    function renderMusicPlayer(musicUrl) {
+      const section = $('readerMusicSection');
+      const container = $('readerMusicPlayer');
+      const badge = $('musicModeBadge');
+      const cleanUrl = String(musicUrl || '').trim().split(/\s+/)[0];
+      if (!cleanUrl) {
+        section.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      section.classList.remove('hidden');
+      const ytId = extractYouTubeId(cleanUrl);
+      if (ytId) {
+        const host = ytUseStandardDomain ? 'www.youtube.com' : 'www.youtube-nocookie.com';
+        badge.textContent = ytUseStandardDomain ? 'YouTube Embed' : 'YouTube No-Cookie';
+        container.innerHTML = `
+          <div class="aspect-video w-full rounded-xl overflow-hidden bg-black mb-2.5">
+            <iframe
+              class="w-full h-full"
+              src="https://${host}/embed/${ytId}"
+              title="Music player"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-[#6f1d32] text-white font-medium">เปิดบน YouTube ↗</a>
+            <button type="button" id="btnToggleYtHost" class="px-3 py-1.5 rounded-lg border border-[#e7cbd3] bg-white text-[#6f1d32]">
+              สลับโหมด Embed (แก้ Error 153)
+            </button>
+          </div>
+        `;
+        $('btnToggleYtHost').addEventListener('click', () => {
+          ytUseStandardDomain = !ytUseStandardDomain;
+          renderMusicPlayer(cleanUrl);
+        });
+      } else {
+        badge.textContent = 'Audio File';
+        container.innerHTML = `<audio controls class="w-full" src="${cleanUrl}"></audio>`;
+      }
+    }
+
+    function renderInsideView() {
+      $('insideSubtitle').textContent = appConfig.subtitle || DEFAULT_CONFIG.subtitle;
+      updateSyncBadge();
+      const grid = $('windowsGrid');
+      grid.innerHTML = '';
+      appConfig.windows.forEach((win, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'glass-card rounded-[22px] border border-[#f2d6de] p-5 text-left hover:border-[#6f1d32]/40 hover:-translate-y-0.5 transition cursor-pointer';
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-11 h-11 rounded-2xl bg-[#fde8ef] flex items-center justify-center text-2xl">${win.emoji || '💌'}</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[#fff5f8] text-[#7c5662] border border-[#f3dbe2]">${(win.subMessages || []).length} กล่องข้อความย่อย</span>
+          </div>
+          <h3 class="text-base font-bold text-[#4a2330]">${win.title || `หน้าต่างที่ ${idx + 1}`}</h3>
+          <p class="text-xs text-[#8b5d6c] mt-1">กดเพื่อใส่รหัสเปิดอ่าน 🔐</p>
+        `;
+        card.addEventListener('click', () => openWindowPassModal(win.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function setAppUnlocked(unlocked) {
+      masterUnlocked = unlocked;
+      $('lockView').classList.toggle('hidden', unlocked);
+      $('insideView').classList.toggle('hidden', !unlocked);
+      if (unlocked) renderInsideView();
+    }
+
+    function openWindowPassModal(windowId) {
+      const win = appConfig.windows.find((w) => w.id === windowId);
+      if (!win) return;
+      pendingWindowId = windowId;
+      $('passModalTitle').textContent = `ใส่รหัสเปิด: ${win.title}`;
+      $('passModalSubtitle').textContent = 'กรอกรหัสผ่านของหน้าต่างนี้';
+      $('windowPassInput').value = '';
+      $('windowPassError').classList.add('hidden');
+      $('windowPassHintBox').classList.add('hidden');
+      $('windowPassModal').classList.remove('hidden');
+      $('windowPassInput').focus();
+    }
+
+    async function openWindowReader(windowId) {
+      const win = appConfig.windows.find((w) => w.id === windowId);
+      if (!win) return;
+      activeWindowId = windowId;
+      ytUseStandardDomain = false;
+      $('readerEmoji').textContent = win.emoji || '💌';
+      $('readerTitle').textContent = win.title || '';
+      $('readerMeta').textContent = `${(win.subMessages || []).length} กล่องข้อความย่อย`;
+      renderMusicPlayer(win.musicUrl);
+
+      const subs = $('readerSubMessages');
+      subs.innerHTML = '';
+      (win.subMessages || []).forEach((msg, i) => {
+        const box = document.createElement('div');
+        box.className = 'p-4 rounded-2xl bg-white border border-[#f2d8e0] text-sm leading-relaxed whitespace-pre-wrap text-[#4a2330]';
+        box.innerHTML = `<div class="text-[11px] font-semibold text-[#8b5d6c] mb-1.5">กล่องที่ ${i + 1}</div>${msg}`;
+        subs.appendChild(box);
+      });
+
+      $('windowReaderModal').classList.remove('hidden');
+      await renderComments(windowId);
+    }
+
+    async function renderComments(windowId) {
+      const list = $('commentsList');
+      list.innerHTML = '<div class="text-xs text-[#8b5d6c]">กำลังโหลดคอมเมนต์...</div>';
+      const comments = await fetchComments(windowId);
+      $('commentCountBadge').textContent = `${comments.length} ข้อความ`;
+      if (!comments.length) {
+        list.innerHTML = '<div class="text-xs text-[#8b5d6c] bg-[#fff8fa] rounded-xl p-3 border border-[#f4e0e6]">ยังไม่มีคอมเมนต์ในหน้าต่างนี้</div>';
+        return;
+      }
+      list.innerHTML = comments.map((c) => `
+        <div class="p-3 rounded-xl bg-white border border-[#f2d8e0]">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-semibold text-[#6f1d32]">${c.author || 'เขา'}</span>
+            <span class="text-[11px] text-[#9e7784]">${c.created_at ? new Date(c.created_at).toLocaleString('th-TH') : ''}</span>
+          </div>
+          <p class="text-sm text-[#4a2330] whitespace-pre-wrap">${c.message}</p>
+        </div>
+      `).join('');
+    }
+
+    // Settings editor
+    function switchSettingsTab(tab) {
+      document.querySelectorAll('.settings-tab').forEach((btn) => {
+        const active = btn.dataset.settingsTab === tab;
+        btn.classList.toggle('bg-[#6f1d32]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-[#fae8ee]', !active);
+        btn.classList.toggle('text-[#6f1d32]', !active);
+      });
+      $('tabMaster').classList.toggle('hidden', tab !== 'master');
+      $('tabWindows').classList.toggle('hidden', tab !== 'windows');
+      $('tabCloud').classList.toggle('hidden', tab !== 'cloud');
+      $('tabIo').classList.toggle('hidden', tab !== 'io');
+    }
+
+    function renderWindowsEditor() {
+      const list = $('windowsEditorList');
+      list.innerHTML = '';
+      draftWindows.forEach((win, wIdx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-[#eed2da] bg-white space-y-3';
+        const subsHtml = (win.subMessages || []).map((msg, sIdx) => `
+          <div class="flex items-start gap-2">
+            <textarea rows="3" data-w="${wIdx}" data-s="${sIdx}" class="submsg-input flex-1 px-3 py-2 rounded-xl border border-[#e7cbd3] text-xs">${msg}</textarea>
+            <button type="button" data-remove-sub="${wIdx}:${sIdx}" class="px-2.5 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs cursor-pointer">ลบ</button>
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#6f1d32]">หน้าต่างที่ ${wIdx + 1}</span>
+            <button type="button" data-remove-win="${wIdx}" class="text-xs text-rose-600 hover:underline cursor-pointer">ลบหน้าต่าง</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <input type="text" data-w="${wIdx}" data-field="emoji" value="${win.emoji || ''}" placeholder="อีโมจิ" class="win-field px-3 py-2 rounded-xl border border-[#e7cbd3] text-xs" />
+            <input type="text" data-w="${wIdx}" data-field="title" value="${win.title || ''}" placeholder="ชื่อหน้าต่าง" class="win-field sm:col-span-2 px-3 py-2 rounded-xl border border-[#e7cbd3] text-xs" />
+            <input type="text" data-w="${wIdx}" data-field="password" value="${win.password || ''}" placeholder="รหัสผ่าน" class="win-field px-3 py-2 rounded-xl border border-[#e7cbd3] text-xs" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" data-w="${wIdx}" data-field="hint" value="${win.hint || ''}" placeholder="คำใบ้" class="win-field px-3 py-2 rounded-xl border border-[#e7cbd3] text-xs" />
+            <input type="text" data-w="${wIdx}" data-field="musicUrl" value="${win.musicUrl || ''}" placeholder="ลิงก์เพลง YouTube / MP3" class="win-field px-3 py-2 rounded-xl border border-[#e7cbd3] text-xs" />
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-[#7c5662]">กล่องข้อความย่อย</span>
+              <button type="button" data-add-sub="${wIdx}" class="text-xs text-[#6f1d32] font-semibold cursor-pointer">+ เพิ่มกล่องข้อความย่อย</button>
+            </div>
+            ${subsHtml}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll('.win-field').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const w = Number(e.target.dataset.w);
+          const f = e.target.dataset.field;
+          draftWindows[w][f] = e.target.value;
+        });
+      });
+      list.querySelectorAll('.submsg-input').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const w = Number(e.target.dataset.w);
+          const s = Number(e.target.dataset.s);
+          draftWindows[w].subMessages[s] = e.target.value;
+        });
+      });
+      list.querySelectorAll('[data-add-sub]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const w = Number(el.dataset.addSub);
+          draftWindows[w].subMessages = [...(draftWindows[w].subMessages || []), ''];
+          renderWindowsEditor();
+        });
+      });
+      list.querySelectorAll('[data-remove-sub]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const [w, s] = el.dataset.removeSub.split(':').map(Number);
+          draftWindows[w].subMessages.splice(s, 1);
+          renderWindowsEditor();
+        });
+      });
+      list.querySelectorAll('[data-remove-win]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const w = Number(el.dataset.removeWin);
+          draftWindows.splice(w, 1);
+          renderWindowsEditor();
+        });
+      });
+    }
+
+    function openSettingsModal() {
+      $('cfgMasterPassword').value = appConfig.masterPassword || '';
+      $('cfgMasterHint').value = appConfig.masterHint || '';
+      $('cfgSubtitle').value = appConfig.subtitle || '';
+      const cloud = appConfig.cloud || {};
+      $('cfgCloudProvider').value = cloud.provider || 'local';
+      $('cfgSupabaseUrl').value = cloud.supabaseUrl || '';
+      $('cfgSupabaseKey').value = cloud.supabaseKey || '';
+      $('cfgSupabaseTable').value = cloud.supabaseTable || 'window_comments';
+      $('cfgFirebaseJson').value = cloud.firebaseConfigJson || '';
+      $('cfgFirebaseCollection').value = cloud.firebaseCollection || 'for_u_comments';
+      draftWindows = structuredClone(appConfig.windows || []);
+      renderWindowsEditor();
+      switchSettingsTab('master');
+      $('settingsModal').classList.remove('hidden');
+    }
+
+    // Event listeners
+    $('masterUnlockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = $('masterPasswordInput').value;
+      if (norm(input) === norm(appConfig.masterPassword)) {
+        $('masterErrorBox').classList.add('hidden');
+        setAppUnlocked(true);
+        showToast('ปลดล็อกสำเร็จ 💗');
+      } else {
+        $('masterErrorBox').textContent = 'รหัสผ่านยังไม่ถูกต้อง ลองดูคำใบ้ด้านล่างนะ';
+        $('masterErrorBox').classList.remove('hidden');
+      }
+    });
+
+    $('btnShowMasterHint').addEventListener('click', () => {
+      const box = $('masterHintBox');
+      box.textContent = appConfig.masterHint || 'ไม่มีคำใบ้';
+      box.classList.toggle('hidden');
+    });
+
+    $('btnLockApp').addEventListener('click', () => {
+      $('masterPasswordInput').value = '';
+      setAppUnlocked(false);
+    });
+
+    $('windowPassForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const win = appConfig.windows.find((w) => w.id === pendingWindowId);
+      if (!win) return;
+      if (norm($('windowPassInput').value) === norm(win.password)) {
+        $('windowPassModal').classList.add('hidden');
+        openWindowReader(win.id);
+      } else {
+        $('windowPassError').textContent = 'รหัสหน้าต่างยังไม่ถูกต้อง';
+        $('windowPassError').classList.remove('hidden');
+      }
+    });
+
+    $('btnWindowHint').addEventListener('click', () => {
+      const win = appConfig.windows.find((w) => w.id === pendingWindowId);
+      const box = $('windowPassHintBox');
+      box.textContent = (win && win.hint) || 'ไม่มีคำใบ้';
+      box.classList.toggle('hidden');
+    });
+
+    $('btnCancelWindowPass').addEventListener('click', () => $('windowPassModal').classList.add('hidden'));
+    $('btnCloseReader').addEventListener('click', () => $('windowReaderModal').classList.add('hidden'));
+
+    $('commentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeWindowId) return;
+      const author = $('commentAuthorInput').value.trim();
+      const message = $('commentMessageInput').value.trim();
+      if (!message) return;
+      await addComment(activeWindowId, author, message);
+      $('commentMessageInput').value = '';
+      await renderComments(activeWindowId);
+      showToast('ส่งคอมเมนต์แล้ว 💗');
+    });
+
+    $('btnOpenSettingsFromLock').addEventListener('click', openSettingsModal);
+    $('btnOpenSettingsFromInside').addEventListener('click', openSettingsModal);
+    $('btnCloseSettingsModal').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+    $('btnCancelSettings').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+
+    document.querySelectorAll('.settings-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchSettingsTab(btn.dataset.settingsTab));
+    });
+
+    $('btnAddWindow').addEventListener('click', () => {
+      draftWindows.push({
+        id: `win-${Date.now()}`,
+        emoji: '💌',
+        title: `หน้าต่างที่ ${draftWindows.length + 1}`,
+        password: '',
+        hint: '',
+        musicUrl: '',
+        subMessages: ['']
+      });
+      renderWindowsEditor();
+    });
+
+    $('btnSaveSettings').addEventListener('click', async () => {
+      appConfig.masterPassword = $('cfgMasterPassword').value.trim() || DEFAULT_CONFIG.masterPassword;
+      appConfig.masterHint = $('cfgMasterHint').value.trim();
+      appConfig.subtitle = $('cfgSubtitle').value.trim() || DEFAULT_CONFIG.subtitle;
+      appConfig.cloud = {
+        provider: $('cfgCloudProvider').value,
+        supabaseUrl: $('cfgSupabaseUrl').value.trim(),
+        supabaseKey: $('cfgSupabaseKey').value.trim(),
+        supabaseTable: $('cfgSupabaseTable').value.trim() || 'window_comments',
+        firebaseConfigJson: $('cfgFirebaseJson').value.trim(),
+        firebaseCollection: $('cfgFirebaseCollection').value.trim() || 'for_u_comments'
+      };
+      appConfig.windows = draftWindows.map((w, idx) => ({
+        id: w.id || `win-${idx + 1}`,
+        emoji: (w.emoji || '💌').trim(),
+        title: (w.title || `หน้าต่างที่ ${idx + 1}`).trim(),
+        password: (w.password || '').trim(),
+        hint: (w.hint || '').trim(),
+        musicUrl: (w.musicUrl || '').trim(),
+        subMessages: (w.subMessages || []).map((s) => String(s)).filter((s) => s.trim().length > 0)
+      }));
+      saveConfig();
+      await initCloudClients();
+      updateSyncBadge();
+      if (masterUnlocked) renderInsideView();
+      $('settingsModal').classList.add('hidden');
+      showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว 💾');
+    });
+
+    $('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(appConfig, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'for-u-config.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $('importJsonInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        appConfig = {
+          ...structuredClone(DEFAULT_CONFIG),
+          ...parsed,
+          cloud: { ...DEFAULT_CONFIG.cloud, ...(parsed.cloud || {}) },
+          windows: Array.isArray(parsed.windows) && parsed.windows.length ? parsed.windows : structuredClone(DEFAULT_CONFIG.windows)
+        };
+        saveConfig();
+        await initCloudClients();
+        openSettingsModal();
+        if (masterUnlocked) renderInsideView();
+        showToast('นำเข้า JSON สำเร็จ');
+      } catch {
+        showToast('ไฟล์ JSON ไม่ถูกต้อง');
+      }
+    });
+
+    (async () => {
+      await initCloudClients();
+      updateSyncBadge();
+    })();
+  </script>
+</body>
+</html>
